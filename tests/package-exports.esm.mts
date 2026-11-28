@@ -1,7 +1,8 @@
-import { createGateway, ApinepalProvider, KhaltiProvider } from "nepali-payment-gateway";
+import { createGateway, ApinepalProvider, EkPaymentProvider, KhaltiProvider } from "nepali-payment-gateway";
 
-const gateway = createGateway([new ApinepalProvider({ apiKey: "sk_test_example", amountFormat: "npr" }), new KhaltiProvider({ secretKey: "typecheck" })]);
+const gateway = createGateway([new ApinepalProvider({ apiKey: "sk_test_example", amountFormat: "npr" }), new KhaltiProvider({ secretKey: "typecheck" }), new EkPaymentProvider({ apiKey: "ek_test_sk_example" })]);
 gateway.getProvider("apinepal");
 gateway.getProvider("khalti");
+gateway.getProvider("ekpayment");
 // @ts-expect-error Provider names are preserved through the ESM export condition.
 gateway.getProvider("unknown");

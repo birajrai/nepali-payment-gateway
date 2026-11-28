@@ -36,3 +36,4 @@ export { PaymentsnpProvider, type PaymentsnpOptions, type PaymentsnpWebhookEvent
 export { NcashProvider, type NcashOptions } from "./providers/ncash";
 export { ApinepalProvider, type ApinepalOptions, type ApinepalCreateOptions, type ApinepalWebhookEvent, type ApinepalWebhookVerifyOptions } from "./providers/apinepal";
 export { GatewayRootProvider, type GatewayRootOptions, type GatewayRootCreateOptions, type GatewayRootClaimOptions, type GatewayRootWebhookEvent, type GatewayRootWebhookHeaders, type GatewayRootWebhookVerifyOptions } from "./providers/gatewayroot";
+export { EkPaymentProvider, type EkPaymentOptions, type EkPaymentCreateOptions, type EkPaymentProviderCode, type EkPaymentWebhookEvent, type EkPaymentWebhookVerifyOptions } from "./providers/ekpayment";

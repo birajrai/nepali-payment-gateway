@@ -6,6 +6,7 @@ import {
   ConnectIpsProvider,
   EsewaIntentProvider,
   EsewaProvider,
+  EkPaymentProvider,
   GatewayRootProvider,
   HamroPayProvider,
   KhaltiProvider,
@@ -27,6 +28,7 @@ const adapters: PaymentProvider[] = [
   new PaymentsnpProvider({ apiKey: "np_test_key" }),
   new NcashProvider({ apiKey: "mck_test_key" }),
   new GatewayRootProvider({ apiKey: "gr_test_sk_test" }),
+  new EkPaymentProvider({ apiKey: "ek_test_sk_test" }),
 ];
 
 describe("built-in provider conformance", () => {
