@@ -13,13 +13,20 @@ describe("PayBridgeNP aggregator adapter", () => {
       call = { url: String(input), init };
       return Response.json({ id: "cs_1", checkout_url: "https://checkout.paybridgenp.com/checkout/cs_1", status: "pending", amount: 1234, currency: "NPR", metadata: { orderId: "order-1" } });
     });
-    const payment = await provider.createPayment({ amount: 1234, orderId: "order-1", returnUrl: "https://shop.test/return", websiteUrl: "https://shop.test/cancel" }, { idempotencyKey: "checkout-order-1" });
+    const payment = await provider.createPayment({ amount: 1234, orderId: "order-1", returnUrl: "https://shop.test/return", websiteUrl: "https://shop.test/cancel" }, { idempotencyKey: "550e8400-e29b-41d4-a716-446655440000" });
     expect(call?.url).toBe("https://api.paybridgenp.com/v1/checkout");
     expect(new Headers(call?.init?.headers).get("Authorization")).toBe("Bearer sk_test_example");
-    expect(new Headers(call?.init?.headers).get("Idempotency-Key")).toBe("checkout-order-1");
+    expect(new Headers(call?.init?.headers).get("Idempotency-Key")).toBe("550e8400-e29b-41d4-a716-446655440000");
     expect(JSON.parse(String(call?.init?.body))).toEqual({ amount: 1234, currency: "NPR", returnUrl: "https://shop.test/return", cancelUrl: "https://shop.test/cancel", metadata: { orderId: "order-1" } });
     expect(payment.checkout).toEqual({ type: "redirect", url: "https://checkout.paybridgenp.com/checkout/cs_1" });
     expect(payment.providerData).toMatchObject({ sessionId: "cs_1", orderId: "order-1", amount: 1234 });
+  });
+
+  test("requires a UUID v4 idempotency key so callers can safely persist and retry it", async () => {
+    await expect(makeProvider().createPayment({ amount: 1234, orderId: "order-1", returnUrl: "https://shop.test/return" }))
+      .rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    await expect(makeProvider().createPayment({ amount: 1234, orderId: "order-1", returnUrl: "https://shop.test/return" }, { idempotencyKey: "order-1" }))
+      .rejects.toThrow("UUID v4");
   });
 
   test("verifies a session and its associated payment against persisted order and amount", async () => {

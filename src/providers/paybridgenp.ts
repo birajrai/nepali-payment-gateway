@@ -70,9 +70,9 @@ export class PayBridgeNpProvider implements PaymentProvider<PayBridgeNpCreateOpt
     const cancelUrl = this.options.cancelUrl ?? input.websiteUrl;
     assertMerchantUrl(input.returnUrl, "returnUrl");
     if (cancelUrl) assertMerchantUrl(cancelUrl, "cancelUrl");
-    const idempotencyKey = options.idempotencyKey ?? input.orderId;
-    if (!idempotencyKey.trim() || idempotencyKey.length > 255) {
-      throw new GatewayError("PayBridgeNP idempotencyKey must be 1–255 characters", "VALIDATION_ERROR", this.name);
+    const idempotencyKey = options.idempotencyKey;
+    if (!idempotencyKey || !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(idempotencyKey)) {
+      throw new GatewayError("PayBridgeNP requires a unique UUID v4 idempotencyKey per logical checkout; persist it to retry safely", "VALIDATION_ERROR", this.name);
     }
     const data = await this.request<CheckoutSession>("POST", "/checkout", {
       amount: input.amount,

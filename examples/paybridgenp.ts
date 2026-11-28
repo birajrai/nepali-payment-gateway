@@ -1,4 +1,5 @@
 import { createGateway, PayBridgeNpProvider } from "nepali-payment-gateway";
+import { randomUUID } from "node:crypto";
 
 const gateway = createGateway([
   new PayBridgeNpProvider({
@@ -12,7 +13,7 @@ const payment = await gateway.createPayment("paybridgenp", {
   orderId: "order-123",
   returnUrl: "https://shop.example/payment/return",
   websiteUrl: "https://shop.example/cart",
-}, { idempotencyKey: "checkout-order-123" });
+}, { idempotencyKey: randomUUID() }); // Generate once, store with the order, and reuse on retries.
 
 // Persist providerData with your order before redirecting to payment.checkout.url.
 // Verify the session and associated payment on your server before fulfillment.
