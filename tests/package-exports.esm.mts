@@ -5,5 +5,8 @@ gateway.getProvider("apinepal");
 gateway.getProvider("khalti");
 gateway.getProvider("ekpayment");
 gateway.getProvider("paybridgenp");
+// @ts-expect-error PayBridgeNP requires a UUID v4 idempotency key for each logical checkout.
+gateway.getProvider("paybridgenp").createPayment({ amount: 1000, orderId: "order", returnUrl: "https://shop.example/return" });
+gateway.getProvider("paybridgenp").createPayment({ amount: 1000, orderId: "order", returnUrl: "https://shop.example/return" }, { idempotencyKey: "550e8400-e29b-41d4-a716-446655440000" });
 // @ts-expect-error Provider names are preserved through the ESM export condition.
 gateway.getProvider("unknown");

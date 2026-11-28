@@ -10,7 +10,7 @@ export interface PayBridgeNpOptions extends ProviderOptions {
 }
 
 export interface PayBridgeNpCreateOptions {
-  idempotencyKey?: string;
+  idempotencyKey: string;
 }
 
 export interface PayBridgeNpWebhookEvent {
@@ -63,14 +63,14 @@ export class PayBridgeNpProvider implements PaymentProvider<PayBridgeNpCreateOpt
     this.timeoutMs = options.timeoutMs ?? 15_000;
   }
 
-  async createPayment(input: CreatePaymentInput, options: PayBridgeNpCreateOptions = {}): Promise<Payment> {
+  async createPayment(input: CreatePaymentInput, options: PayBridgeNpCreateOptions): Promise<Payment> {
     if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {
       throw new GatewayError("PayBridgeNP amount must be a positive integer number of paisa", "INVALID_AMOUNT", this.name);
     }
     const cancelUrl = this.options.cancelUrl ?? input.websiteUrl;
     assertMerchantUrl(input.returnUrl, "returnUrl");
     if (cancelUrl) assertMerchantUrl(cancelUrl, "cancelUrl");
-    const idempotencyKey = options.idempotencyKey;
+    const idempotencyKey = options?.idempotencyKey;
     if (!idempotencyKey || !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(idempotencyKey)) {
       throw new GatewayError("PayBridgeNP requires a unique UUID v4 idempotencyKey per logical checkout; persist it to retry safely", "VALIDATION_ERROR", this.name);
     }
