@@ -60,6 +60,8 @@ Set a custom transport or timeout on the provider itself, for example `new Khalt
 
 See the [provider capability matrix](docs/provider-capabilities.md), [provider research](docs/providers.md), [API contract](docs/api-contract.md), and [roadmap](ROADMAP.md). These references are included in the npm package.
 
+This package is in prerelease. See the [release guide](docs/releasing.md) for npm bootstrap, trusted publishing setup, and current release gates.
+
 Khalti also supports direct bank selection using `khalti.getBanks("ebanking" | "mobilecheckout")` and `khalti.createBankPayment(input, { bank, mode: "EBANKING" | "MOBILE_BANKING" })`. The default `createPayment` flow remains Khalti hosted checkout. Merchant reconciliation is available through `khalti.listTransactions()`; pass the returned `next` or `previous` URL to fetch another page.
 
 ## Development checks

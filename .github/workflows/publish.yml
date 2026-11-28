@@ -43,4 +43,6 @@ jobs:
         # npm trusted publishing exchanges this GitHub OIDC identity for a
         # short-lived publish credential and generates provenance automatically.
         # Configure this workflow as a trusted publisher in npm package settings.
-        run: npm publish --access public
+        run: |
+          TAG=$(node -p "require('./package.json').version.split('-')[1]?.split('.')[0] || 'latest'")
+          npm publish --access public --tag "$TAG"

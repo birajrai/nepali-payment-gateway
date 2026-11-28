@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.1.0-beta.1
 
 - Initial Node.js and Bun SDK foundation with ESM and CommonJS exports.
 - Khalti hosted checkout, bank selection/list, lookup, refunds, and paginated merchant transaction listing.
