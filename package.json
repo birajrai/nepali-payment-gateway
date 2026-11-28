@@ -21,6 +21,7 @@
     "connectips",
     "cellpay",
     "paymentsnp",
+    "apinepal",
     "bun"
   ],
   "type": "module",
@@ -46,7 +47,7 @@
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "ROADMAP.md",
-    "docs",
+    "docs/*.md",
     "examples"
   ],
   "scripts": {

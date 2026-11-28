@@ -41,6 +41,7 @@ const banks = await gateway.getProvider("khalti").getBanks("ebanking");
 - `HamroPayProvider`: Hamro Pay hosted checkout session and POST form, server-side transaction lookup, optional signed webhook verification, product display data, and platform commission fields. Persist and pass `payment.providerData` to verification because Hamro Pay returns the amount in rupees and verification must compare it with your stored paisa amount. Production endpoints must be supplied from merchant onboarding.
 - `PaymentsnpProvider`: Paymentsnp hosted checkout for the providers enabled on your Paymentsnp merchant account, idempotent session creation, server-side session verification, and raw-body HMAC-SHA256 webhook verification. This is an aggregator adapter; provider availability and settlement are configured through Paymentsnp.
 - `NcashProvider`: N-Cash hosted wallet checkout and authenticated server-side status lookup. Persist and pass `payment.providerData` when verifying so the returned process ID, order, and paisa amount are checked against your original request. Production API hosts are provided during merchant onboarding.
+- `ApinepalProvider`: APINepal v2 aggregator checkout, server-side payment lookup, idempotent creation, and signed raw-body webhook verification. APINepal's examples conflict on the create amount field, so `amountFormat: "npr" | "paisa"` is required and must match the request format confirmed for your account. This does not add direct eSewa, Khalti, or Fonepay adapters.
 
 ```ts
 const verified = await gateway.verifyPayment("esewa", payment.merchantReference, payment.providerData);
@@ -61,3 +62,5 @@ Khalti also supports direct bank selection using `khalti.getBanks("ebanking" | "
 ## Development checks
 
 Run `npm run verify` to typecheck the public API, build ESM/CommonJS bundles, check NodeNext ESM/CommonJS declaration resolution, run the Bun adapter tests, smoke-test Node.js ESM/CommonJS and Bun ESM exports, and inspect the npm package contents. Bun is required for `npm test` and `npm run bun-runtime-check`.
+
+The [APINepal example](examples/apinepal.ts) shows the required amount format choice, idempotency key, stored verification state, and webhook helper. Verify the `X-ANP-Signature` header against the original raw request body.

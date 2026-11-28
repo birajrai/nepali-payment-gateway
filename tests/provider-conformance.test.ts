@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
 import {
+  ApinepalProvider,
   CellpayUpgProvider,
   ConnectIpsProvider,
   EsewaIntentProvider,
@@ -15,6 +16,7 @@ import {
 
 const key = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 const adapters: PaymentProvider[] = [
+  new ApinepalProvider({ apiKey: "sk_test_key", amountFormat: "npr" }),
   new KhaltiProvider({ secretKey: "test" }),
   new EsewaProvider({ productCode: "EPAYTEST", secretKey: "test", failureUrl: "https://shop.test/fail" }),
   new EsewaIntentProvider({ productCode: "EPAYTEST", secretKey: "test", callbackUrl: "https://shop.test/callback" }),
