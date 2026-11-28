@@ -62,7 +62,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
     "types-runtime-check": "node scripts/check-type-exports.cjs && tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck tests/package-exports.esm.mts tests/package-exports.cjs.cts",
-    "pack-check": "npm pack --dry-run",
+    "pack-check": "node scripts/check-pack-manifest.cjs",
     "verify": "npm run typecheck && npm run build && npm run types-runtime-check && npm test && npm run runtime-check && npm run bun-runtime-check && npm run pack-check",
     "runtime-check": "node scripts/check-runtime.cjs",
     "bun-runtime-check": "bun scripts/check-runtime-bun.mjs"
