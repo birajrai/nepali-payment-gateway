@@ -7,6 +7,7 @@
 - Results normalize provider, merchant reference, provider reference, amount, currency, status, and checkout action (URL or POST form); preserve provider payload behind an explicit raw field.
 - Adapter configuration owns credentials, environment, base URL, timeout, and injectable `fetch`; set transport options on each provider constructor. Never log credentials or expose secrets in browser-ready results.
 - Custom provider API endpoints must use HTTPS, must not embed URL credentials, and API requests reject redirects so credentials and signed request bodies are not forwarded to an unexpected endpoint.
+- Merchant `returnUrl` and `websiteUrl` values must use HTTPS; HTTP is allowed only for the exact `localhost` hostname during development. URL userinfo is rejected.
 - The SDK provides adapters and utilities, not a hosted aggregator, settlement service, custody, or merchant account. Merchant approval is external.
 - Provider-specific features remain accessible through adapter-specific methods/types without weakening the common contract.
 
