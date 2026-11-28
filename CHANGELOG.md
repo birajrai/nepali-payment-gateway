@@ -10,7 +10,6 @@
 - Hamro Pay hosted checkout, transaction lookup, signed webhook verification, product display data, and platform commission configuration.
 - Paymentsnp aggregator checkout with idempotent session creation, server-side session lookup, and signed webhook verification.
 - N-Cash hosted wallet checkout and authenticated server-side status lookup with persisted order and amount checks.
-- MyPay hosted wallet checkout and API-key-authenticated server-side status lookup; public documentation contains request and environment inconsistencies, so confirm merchant-specific configuration before production use.
 - APINepal v2 aggregator checkout, server-side payment lookup, idempotency keys, and timestamped raw-body webhook verification; explicit amount format selection handles conflicting public examples.
 - GatewayRoot verification-service checkout for Fonepay/NepalPay QR and Verify modes, server-side lookup, idempotent receipt claims, and timestamped raw-body webhook verification; this is not direct Fonepay/NepalPay integration.
 - EK Payment aggregator checkout for eSewa, Khalti, ConnectIPS, FonePay, and NepalPay project options, server-side session/payment verification, and timestamped raw-body webhook verification; this is not direct integration with those underlying providers.

@@ -11,7 +11,6 @@ import {
   HamroPayProvider,
   KhaltiProvider,
   NcashProvider,
-  MypayProvider,
   PaymentsnpProvider,
   type Capability,
   type PaymentProvider,
@@ -28,7 +27,6 @@ const adapters: PaymentProvider[] = [
   new HamroPayProvider({ merchantId: "1", clientId: "client", clientApiKey: "key", clientSecret: "secret", failureUrl: "https://shop.test/fail" }),
   new PaymentsnpProvider({ apiKey: "np_test_key" }),
   new NcashProvider({ apiKey: "mck_test_key" }),
-  new MypayProvider({ apiKey: "mypay-test-key" }),
   new GatewayRootProvider({ apiKey: "gr_test_sk_test" }),
   new EkPaymentProvider({ apiKey: "ek_test_sk_test" }),
 ];
