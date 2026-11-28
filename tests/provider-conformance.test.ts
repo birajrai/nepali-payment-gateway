@@ -6,6 +6,7 @@ import {
   ConnectIpsProvider,
   EsewaIntentProvider,
   EsewaProvider,
+  GatewayRootProvider,
   HamroPayProvider,
   KhaltiProvider,
   NcashProvider,
@@ -25,6 +26,7 @@ const adapters: PaymentProvider[] = [
   new HamroPayProvider({ merchantId: "1", clientId: "client", clientApiKey: "key", clientSecret: "secret", failureUrl: "https://shop.test/fail" }),
   new PaymentsnpProvider({ apiKey: "np_test_key" }),
   new NcashProvider({ apiKey: "mck_test_key" }),
+  new GatewayRootProvider({ apiKey: "gr_test_sk_test" }),
 ];
 
 describe("built-in provider conformance", () => {

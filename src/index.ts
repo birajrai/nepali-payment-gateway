@@ -1,5 +1,5 @@
 export type Currency = "NPR";
-export type PaymentStatus = "created" | "pending" | "completed" | "failed" | "cancelled" | "expired" | "refunded" | "partially_refunded";
+export type PaymentStatus = "created" | "pending" | "completed" | "failed" | "cancelled" | "expired" | "refunded" | "partially_refunded" | "reversed";
 export type Capability = "createPayment" | "verifyPayment" | "getPayment" | "refund" | "recurring" | "payout" | "reconciliation" | "callbacks";
 export type CheckoutAction = { type: "redirect"; url: string } | { type: "form"; method: "GET" | "POST"; url: string; fields: Record<string, string> } | { type: "html"; html: string };
 export interface CreatePaymentInput { amount: number; currency?: Currency; orderId: string; returnUrl: string; websiteUrl?: string; customer?: { name?: string; email?: string; phone?: string } }
@@ -35,3 +35,4 @@ export { HamroPayProvider, type HamroPayOptions, type HamroPayWebhook, type Hamr
 export { PaymentsnpProvider, type PaymentsnpOptions, type PaymentsnpWebhookEvent, type PaymentsnpWebhookVerifyOptions } from "./providers/paymentsnp";
 export { NcashProvider, type NcashOptions } from "./providers/ncash";
 export { ApinepalProvider, type ApinepalOptions, type ApinepalCreateOptions, type ApinepalWebhookEvent, type ApinepalWebhookVerifyOptions } from "./providers/apinepal";
+export { GatewayRootProvider, type GatewayRootOptions, type GatewayRootCreateOptions, type GatewayRootWebhookEvent, type GatewayRootWebhookHeaders, type GatewayRootWebhookVerifyOptions } from "./providers/gatewayroot";
