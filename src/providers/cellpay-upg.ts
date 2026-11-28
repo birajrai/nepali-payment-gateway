@@ -25,8 +25,9 @@ export class CellpayUpgProvider implements PaymentProvider {
  }
  async getPaymentMethods(): Promise<unknown[]> { const data = await this.requestJson<Envelope<unknown[]>>("GET", `/upg/payment-methods/${encodeURIComponent(this.options.merchantId)}`); if (data.status !== 1 || !Array.isArray(data.data)) throw new GatewayError(data.message ?? "CellPay payment methods request failed", "PROVIDER_API_ERROR", this.name); return data.data; }
  async createPayment(input: CreatePaymentInput): Promise<Payment> {
-  const fields: Record<string, string> = { merchantId: this.options.merchantId, orderId: input.orderId, merchantName: this.options.merchantName, amount: formatNpr(input.amount), paymentMethod: this.options.paymentMethod, description: this.options.description?.(input) ?? `Payment for ${input.orderId}`, merchantCustomerName: this.options.merchantCustomerName?.(input) ?? input.customer?.name ?? "Customer" };
-  const phone = this.options.merchantCustomerPhoneNumber?.(input) ?? input.customer?.phone; if (phone) fields.merchantCustomerPhoneNumber = phone;
+  const phone = this.options.merchantCustomerPhoneNumber?.(input) ?? input.customer?.phone;
+  if (!phone || !/^\d{10}$/.test(phone)) throw new GatewayError("CellPay checkout requires a 10-digit merchant customer phone number", "VALIDATION_ERROR", this.name);
+  const fields: Record<string, string> = { merchantId: this.options.merchantId, orderId: input.orderId, merchantName: this.options.merchantName, amount: formatNpr(input.amount), paymentMethod: this.options.paymentMethod, description: this.options.description?.(input) ?? `Payment for ${input.orderId}`, merchantCustomerName: this.options.merchantCustomerName?.(input) ?? input.customer?.name ?? "Customer", merchantCustomerPhoneNumber: phone };
   fields.signature = signature(fields, this.options.secretKey, this.options.signatureMode);
   const form = new FormData(); for (const [key, value] of Object.entries(fields)) form.set(key, value);
   let response: Response; try { response = await this.fetcher(`${this.baseUrl}/upg/checkout`, { method: "POST", body: form, redirect: "error", signal: AbortSignal.timeout(this.timeoutMs) }); } catch (cause) { throw new GatewayError("CellPay checkout request failed", "NETWORK_ERROR", this.name, { cause }); }
