@@ -18,4 +18,13 @@ An adapter should document its official flow, environment configuration, require
 
 ## Releasing
 
-The package is pre-1.0; APIs may change between minor releases and those changes must be listed in `CHANGELOG.md`. Update the package version and changelog together, then run `npm run verify`. Push a matching `v<version>` tag to the GitHub repository to run the publish workflow. Configure an npm publish token as the repository secret `NPM_TOKEN`; the workflow validates the tag, adds the GitHub repository URL to the published metadata, reruns verification, and publishes with npm provenance.
+The package is pre-1.0; APIs may change between minor releases and those changes must be listed in `CHANGELOG.md`.
+
+For the first release, an npm package owner must authenticate interactively, run `npm run verify`, and publish the initial version with `npm publish --access public`. This bootstrap is needed because npm trusted publishers can only be configured after the package exists. Then, on the package's npm settings page, add a GitHub Actions trusted publisher with:
+
+- GitHub owner: `birajrai`
+- Repository: `nepali-payment-gateway`
+- Workflow filename: `publish.yml`
+- Permission: allow `npm publish`
+
+For each later release, update the package version and changelog together, run `npm run verify`, and push a matching `v<version>` tag. The publish workflow validates the tag, adds repository metadata, reruns verification, and publishes through npm's GitHub OIDC trusted publishing with provenance; it does not use a long-lived npm token.

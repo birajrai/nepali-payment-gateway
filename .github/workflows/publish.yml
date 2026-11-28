@@ -40,6 +40,7 @@ jobs:
         run: npm run verify
 
       - name: Publish package with provenance
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm trusted publishing exchanges this GitHub OIDC identity for a
+        # short-lived publish credential and generates provenance automatically.
+        # Configure this workflow as a trusted publisher in npm package settings.
+        run: npm publish --access public
