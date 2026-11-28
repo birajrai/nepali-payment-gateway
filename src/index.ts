@@ -33,3 +33,4 @@ export { ConnectIpsProvider, type ConnectIpsOptions } from "./providers/connecti
 export { CellpayUpgProvider, type CellpayUpgOptions, type CellpaySignatureMode } from "./providers/cellpay-upg";
 export { HamroPayProvider, type HamroPayOptions, type HamroPayWebhook, type HamroPayProduct, type HamroPayCommissionConfig } from "./providers/hamropay";
 export { PaymentsnpProvider, type PaymentsnpOptions, type PaymentsnpWebhookEvent, type PaymentsnpWebhookVerifyOptions } from "./providers/paymentsnp";
+export { NcashProvider, type NcashOptions } from "./providers/ncash";

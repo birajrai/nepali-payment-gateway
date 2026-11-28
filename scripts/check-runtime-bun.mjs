@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createGateway, KhaltiProvider, EsewaProvider, ConnectIpsProvider, CellpayUpgProvider, HamroPayProvider, PaymentsnpProvider } from "../dist/index.js";
+import { createGateway, KhaltiProvider, EsewaProvider, ConnectIpsProvider, CellpayUpgProvider, HamroPayProvider, PaymentsnpProvider, NcashProvider } from "../dist/index.js";
 
 assert.equal(typeof createGateway, "function");
 assert.equal(typeof KhaltiProvider, "function");
@@ -8,6 +8,7 @@ assert.equal(typeof ConnectIpsProvider, "function");
 assert.equal(typeof CellpayUpgProvider, "function");
 assert.equal(typeof HamroPayProvider, "function");
 assert.equal(typeof PaymentsnpProvider, "function");
+assert.equal(typeof NcashProvider, "function");
 
 const gateway = createGateway([new KhaltiProvider({ secretKey: "runtime-check" })]);
 assert.deepEqual(gateway.providerNames, ["khalti"]);

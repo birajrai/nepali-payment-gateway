@@ -9,6 +9,7 @@ assert.equal(typeof cjs.EsewaIntentProvider, "function");
 assert.equal(typeof cjs.ConnectIpsProvider, "function");
 assert.equal(typeof cjs.CellpayUpgProvider, "function");
 assert.equal(typeof cjs.PaymentsnpProvider, "function");
+assert.equal(typeof cjs.NcashProvider, "function");
 (async () => {
   const esm = await import("../dist/index.js");
   assert.equal(typeof esm.createGateway, "function");
@@ -17,6 +18,7 @@ assert.equal(typeof cjs.PaymentsnpProvider, "function");
   assert.equal(typeof esm.EsewaIntentProvider, "function");
   assert.equal(typeof esm.CellpayUpgProvider, "function");
   assert.equal(typeof esm.PaymentsnpProvider, "function");
+  assert.equal(typeof esm.NcashProvider, "function");
   const gateway = esm.createGateway([new esm.KhaltiProvider({ secretKey: "runtime-check" })]);
   assert.deepEqual(gateway.providerNames, ["khalti"]);
   console.log(`Runtime exports OK for ${pkg.name} ESM and CommonJS`);

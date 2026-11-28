@@ -11,6 +11,7 @@ The matrix covers only adapters implemented in this package. It is not a claim o
 | `cellpay-upg` | Aggregator | HTML checkout handoff | Yes (status lookup; persist order and amount) | No | No | No helper exposed | Yes | Not run |
 | `hamropay` | Direct hosted checkout | POST form | Yes (server-side transaction lookup; persist expected amount) | No | No | Yes (HMAC webhook verification) | Yes | Not run |
 | `paymentsnp` | Aggregator | Redirect | Yes (server-side session lookup) | No | No | Yes (timestamped HMAC-SHA256 webhook verification) | Yes | Not run |
+| `ncash` | Direct wallet provider | Redirect | Yes (authenticated checkout status; persist process ID, order ID, and amount) | No | No | No | Yes | Not run |
 
 ## Verification notes
 

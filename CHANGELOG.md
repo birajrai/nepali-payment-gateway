@@ -9,6 +9,7 @@
 - CellPay UPG aggregator checkout and status lookup.
 - Hamro Pay hosted checkout, transaction lookup, signed webhook verification, product display data, and platform commission configuration.
 - Paymentsnp aggregator checkout with idempotent session creation, server-side session lookup, and signed webhook verification.
+- N-Cash hosted wallet checkout and authenticated server-side status lookup with persisted order and amount checks.
 - Require HTTPS for custom provider endpoints, reject embedded endpoint credentials and redirects, and validate Khalti checkout URLs before returning them.
 - Keep injectable transport and timeout options on provider constructors; remove unused gateway-level transport settings.
 - Add an implemented-provider capability matrix and conformance checks for declared operations.

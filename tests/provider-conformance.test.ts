@@ -7,6 +7,7 @@ import {
   EsewaProvider,
   HamroPayProvider,
   KhaltiProvider,
+  NcashProvider,
   PaymentsnpProvider,
   type Capability,
   type PaymentProvider,
@@ -21,6 +22,7 @@ const adapters: PaymentProvider[] = [
   new CellpayUpgProvider({ merchantId: "1", merchantName: "Shop", secretKey: "test", baseUrl: "https://upg.test", signatureMode: "sha512-values", paymentMethod: "FonePay" }),
   new HamroPayProvider({ merchantId: "1", clientId: "client", clientApiKey: "key", clientSecret: "secret", failureUrl: "https://shop.test/fail" }),
   new PaymentsnpProvider({ apiKey: "np_test_key" }),
+  new NcashProvider({ apiKey: "mck_test_key" }),
 ];
 
 describe("built-in provider conformance", () => {

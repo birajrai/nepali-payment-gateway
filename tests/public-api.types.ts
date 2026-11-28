@@ -1,9 +1,10 @@
-import { createGateway, KhaltiProvider, EsewaProvider, HamroPayProvider, PaymentsnpProvider } from "../src/index";
+import { createGateway, KhaltiProvider, EsewaProvider, HamroPayProvider, PaymentsnpProvider, NcashProvider } from "../src/index";
 const gateway = createGateway([
   new KhaltiProvider({ secretKey: "sandbox" }),
   new EsewaProvider({ productCode: "EPAYTEST", secretKey: "test", failureUrl: "https://shop.test/fail" }),
   new HamroPayProvider({ merchantId: "m", clientId: "c", clientApiKey: "k", clientSecret: "s", failureUrl: "https://shop.test/fail" }),
-  new PaymentsnpProvider({ apiKey: "np_test_example" })
+  new PaymentsnpProvider({ apiKey: "np_test_example" }),
+  new NcashProvider({ apiKey: "mck_test_example", productName: (input) => input.orderId })
 ]);
 // @ts-expect-error Transport settings belong to provider constructors, not the gateway.
 createGateway([], { fetch: globalThis.fetch });

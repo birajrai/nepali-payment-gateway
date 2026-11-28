@@ -40,6 +40,7 @@ const banks = await gateway.getProvider("khalti").getBanks("ebanking");
 - `CellpayUpgProvider`: CellPay's aggregator checkout, dynamic payment method listing, HTML checkout handoff, and server-side transaction status check. This is an aggregator integration, not direct adapters for every underlying method.
 - `HamroPayProvider`: Hamro Pay hosted checkout session and POST form, server-side transaction lookup, optional signed webhook verification, product display data, and platform commission fields. Persist and pass `payment.providerData` to verification because Hamro Pay returns the amount in rupees and verification must compare it with your stored paisa amount. Production endpoints must be supplied from merchant onboarding.
 - `PaymentsnpProvider`: Paymentsnp hosted checkout for the providers enabled on your Paymentsnp merchant account, idempotent session creation, server-side session verification, and raw-body HMAC-SHA256 webhook verification. This is an aggregator adapter; provider availability and settlement are configured through Paymentsnp.
+- `NcashProvider`: N-Cash hosted wallet checkout and authenticated server-side status lookup. Persist and pass `payment.providerData` when verifying so the returned process ID, order, and paisa amount are checked against your original request. Production API hosts are provided during merchant onboarding.
 
 ```ts
 const verified = await gateway.verifyPayment("esewa", payment.merchantReference, payment.providerData);
