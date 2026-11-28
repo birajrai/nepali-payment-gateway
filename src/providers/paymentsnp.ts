@@ -69,7 +69,15 @@ export class PaymentsnpProvider implements PaymentProvider {
     return toPayment(session, { orderId: input.orderId, amount: input.amount });
   }
 
-  verifyPayment(reference: string, providerData?: Record<string, string | number | boolean | null>): Promise<Payment> {
+  async verifyPayment(reference: string, providerData?: Record<string, string | number | boolean | null>): Promise<Payment> {
+    if (!providerData || typeof providerData.sessionId !== "string" || typeof providerData.orderId !== "string"
+      || !providerData.orderId || typeof providerData.amount !== "number"
+      || !Number.isSafeInteger(providerData.amount) || providerData.amount <= 0) {
+      throw new GatewayError("Paymentsnp verification requires the persisted session ID, order ID, and amount from Payment.providerData", "MISSING_PROVIDER_DATA", this.name);
+    }
+    if (providerData.sessionId !== reference) {
+      throw new GatewayError("Paymentsnp persisted session ID does not match the requested session", "PAYMENT_MISMATCH", this.name);
+    }
     return this.getPayment(reference, providerData);
   }
 

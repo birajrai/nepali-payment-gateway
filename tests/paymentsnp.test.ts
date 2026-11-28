@@ -29,11 +29,18 @@ describe("Paymentsnp adapter", () => {
   test("confirms a session server-side and rejects persisted order or amount mismatches", async () => {
     calls.length = 0;
     responseBody = { id: "session-1", order_id: "order-1", status: "paid", amount_minor: 1234, currency: "NPR", provider: "esewa", provider_transaction_id: "txn-1" };
-    const result = await provider().verifyPayment("session-1", { orderId: "order-1", amount: 1234 });
+    const result = await provider().verifyPayment("session-1", { sessionId: "session-1", orderId: "order-1", amount: 1234 });
     expect(result.status).toBe("completed");
     expect(result.providerReference).toBe("txn-1");
     expect(calls[0]!.url).toBe("https://api.paymentnp.com/v1/checkout/sessions/session-1");
-    await expect(provider().verifyPayment("session-1", { orderId: "other", amount: 1234 })).rejects.toThrow("does not match");
+    await expect(provider().verifyPayment("session-1", { sessionId: "session-1", orderId: "other", amount: 1234 })).rejects.toThrow("does not match");
+  });
+
+  test("requires persisted session, order, and amount context before confirming a payment", async () => {
+    responseBody = { id: "session-1", order_id: "order-1", status: "paid", amount_minor: 1234, currency: "NPR" };
+    await expect(provider().verifyPayment("session-1")).rejects.toThrow("persisted session ID, order ID, and amount");
+    await expect(provider().verifyPayment("session-1", { orderId: "order-1", amount: 1234 })).rejects.toThrow("persisted session ID, order ID, and amount");
+    await expect(provider().verifyPayment("session-1", { sessionId: "other", orderId: "order-1", amount: 1234 })).rejects.toThrow("does not match the requested session");
   });
 
   test("verifies raw-body webhook HMAC, timestamp tolerance, and event parsing", async () => {

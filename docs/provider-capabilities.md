@@ -20,6 +20,7 @@ The matrix covers only adapters implemented in this package. It is not a claim o
 ## Verification notes
 
 - All implemented operations are covered by deterministic local fixtures in `tests/`; these tests confirm request construction, response handling, normalization, and selected security behavior without provider credentials.
+- `paymentsnp.verifyPayment` requires the persisted `sessionId`, `orderId`, and paisa `amount` returned by checkout creation; `getPayment` remains available for an unbound status lookup and must not be used alone to confirm a merchant order.
 - No credentialed provider UAT or live transaction validation has been run from this workspace. Treat every adapter as integration-ready code that still needs validation against the merchant's own sandbox credentials and provider onboarding configuration.
 - Aggregator adapters are independent providers in this SDK. They do not imply direct support for every wallet, bank, or QR rail that may appear in their checkout.
 - `gatewayroot` uses merchant Fonepay/NepalPay account connections managed by GatewayRoot. Its adapter does not implement either provider's direct API; merchants should review GatewayRoot's terms and account-access requirements before using it.
