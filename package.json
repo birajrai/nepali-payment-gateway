@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Unified Node.js and Bun SDK for Nepali payment providers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/birajrai/nepali-payment-gateway.git"
+  },
+  "homepage": "https://github.com/birajrai/nepali-payment-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/birajrai/nepali-payment-gateway/issues"
+  },
   "keywords": [
     "nepal",
     "nepali",
