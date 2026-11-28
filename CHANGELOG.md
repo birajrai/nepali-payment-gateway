@@ -14,3 +14,4 @@
 - Add an implemented-provider capability matrix and conformance checks for declared operations.
 - Route TypeScript ESM and CommonJS consumers to their matching declaration files and verify NodeNext resolution.
 - Add canonical GitHub repository, homepage, and issue-tracker metadata; smoke-test all adapter exports in Node and Bun.
+- Update GitHub checkout and Node setup actions to Node 24-compatible major releases.
