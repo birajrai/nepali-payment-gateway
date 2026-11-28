@@ -22,4 +22,14 @@ async function handleWebhook(rawBody: Uint8Array, headers: { timestamp: string; 
   return gateway.getProvider("gatewayroot").verifyWebhook(rawBody, headers, process.env.GATEWAYROOT_WEBHOOK_SECRET!);
 }
 
+async function verifyFonepayClaim(paymentId: string, rrn: string, storedProviderData: NonNullable<typeof payment.providerData>) {
+  return gateway.getProvider("gatewayroot").claimPayment(paymentId, {
+    rrn,
+    amount: payment.amount,
+    idempotencyKey: `${paymentId}-claim-1`,
+    providerData: storedProviderData,
+  });
+}
+
 void handleWebhook;
+void verifyFonepayClaim;

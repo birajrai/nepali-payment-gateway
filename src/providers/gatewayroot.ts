@@ -15,6 +15,18 @@ export interface GatewayRootCreateOptions {
   customerUsername?: string;
 }
 
+type GatewayRootClaimIdentifier =
+  | { rrn: string; providerTransactionId?: never; identifier?: never; remarks?: never }
+  | { rrn?: never; providerTransactionId: string; identifier?: never; remarks?: never }
+  | { rrn?: never; providerTransactionId?: never; identifier: string; remarks?: never }
+  | { rrn?: never; providerTransactionId?: never; identifier?: never; remarks: string };
+
+export type GatewayRootClaimOptions = GatewayRootClaimIdentifier & {
+  amount: number;
+  idempotencyKey: string;
+  providerData: NonNullable<Payment["providerData"]>;
+};
+
 export interface GatewayRootWebhookHeaders {
   timestamp: string;
   signature: string;
@@ -102,6 +114,49 @@ export class GatewayRootProvider implements PaymentProvider<GatewayRootCreateOpt
     return toPayment(data);
   }
 
+  async claimPayment(paymentId: string, claim: GatewayRootClaimOptions): Promise<Payment> {
+    if (!paymentId.trim()) throw new GatewayError("GatewayRoot payment ID is required", "VALIDATION_ERROR", this.name);
+    const idFields = ["rrn", "providerTransactionId", "identifier", "remarks"] as const;
+    const supplied = idFields.filter((key) => typeof claim[key] === "string" && claim[key]!.trim());
+    if (supplied.length !== 1) throw new GatewayError("GatewayRoot claim must include exactly one of rrn, providerTransactionId, identifier, or remarks", "VALIDATION_ERROR", this.name);
+    const identifierLimits = { rrn: 64, providerTransactionId: 200, identifier: 200, remarks: 200 } as const;
+    if (claim[supplied[0]!]!.length > identifierLimits[supplied[0]!]) {
+      throw new GatewayError(`GatewayRoot ${supplied[0]} claim identifier exceeds its documented length limit`, "VALIDATION_ERROR", this.name);
+    }
+    if (!Number.isSafeInteger(claim.amount) || claim.amount < 1) throw new GatewayError("GatewayRoot claim amount must be a positive integer number of paisa", "VALIDATION_ERROR", this.name);
+    validateIdempotencyKey(claim.idempotencyKey, "claim");
+    const persisted = claim.providerData;
+    if (!persisted || persisted.paymentId !== paymentId || typeof persisted.orderId !== "string"
+      || typeof persisted.customerRef !== "string" || persisted.amount !== claim.amount) {
+      throw new GatewayError("GatewayRoot claim does not match persisted payment ID, order, customer, and amount", "PAYMENT_MISMATCH", this.name);
+    }
+    const field = supplied[0]!;
+    const apiField = field === "providerTransactionId" ? "provider_transaction_id" : field;
+    const body = { [apiField]: claim[field], amount_minor: claim.amount };
+    const response = unwrapClaimResponse(await this.request("POST", `/api/v1/payments/${encodeURIComponent(paymentId)}/verify`, body, claim.idempotencyKey));
+    if (response.id !== paymentId || (response.external_order_id !== undefined && response.external_order_id !== persisted.orderId)
+      || (response.customer_ref !== undefined && response.customer_ref !== persisted.customerRef)
+      || (response.amount_minor !== undefined && response.amount_minor !== claim.amount)
+      || (response.currency !== undefined && response.currency !== "NPR")) {
+      throw new GatewayError("GatewayRoot claim response does not match the expected payment", "PAYMENT_MISMATCH", this.name);
+    }
+    const data = {
+      ...persisted,
+      ...response,
+      amount_minor: response.amount_minor ?? claim.amount,
+      currency: response.currency ?? "NPR",
+      external_order_id: response.external_order_id ?? persisted.orderId,
+      customer_ref: response.customer_ref ?? persisted.customerRef,
+      provider: response.provider ?? persisted.provider,
+      method: response.method ?? persisted.method,
+      reference: response.reference ?? persisted.reference,
+      qr_payload: response.qr_payload ?? persisted.qrPayload,
+      checkout_url: response.checkout_url ?? persisted.checkoutUrl,
+      expires_at: response.expires_at ?? persisted.expiresAt,
+    } as GatewayRootPaymentResponse;
+    return toPayment(data);
+  }
+
   async verifyWebhook(
     rawBody: string | Uint8Array,
     headers: GatewayRootWebhookHeaders,
@@ -152,14 +207,19 @@ export class GatewayRootProvider implements PaymentProvider<GatewayRootCreateOpt
 }
 
 function validateCreateOptions(options: GatewayRootCreateOptions): void {
-  if (!options || typeof options.idempotencyKey !== "string" || !options.idempotencyKey.trim() || options.idempotencyKey.length > 255) {
-    throw new GatewayError("GatewayRoot idempotencyKey is required and must be 1-255 characters", "VALIDATION_ERROR", "gatewayroot");
-  }
+  if (!options) throw new GatewayError("GatewayRoot create options are required", "VALIDATION_ERROR", "gatewayroot");
+  validateIdempotencyKey(options.idempotencyKey, "create");
   if (typeof options.customerRef !== "string" || !options.customerRef.trim() || options.customerRef.length > 100) {
     throw new GatewayError("GatewayRoot customerRef is required and must be 1-100 characters", "VALIDATION_ERROR", "gatewayroot");
   }
   if (options.customerUsername !== undefined && (options.customerUsername.length < 1 || options.customerUsername.length > 100)) {
     throw new GatewayError("GatewayRoot customerUsername must be 1-100 characters", "VALIDATION_ERROR", "gatewayroot");
+  }
+}
+
+function validateIdempotencyKey(value: string, operation: string): void {
+  if (typeof value !== "string" || !value.trim() || value.length > 255) {
+    throw new GatewayError(`GatewayRoot ${operation} idempotencyKey is required and must be 1-255 characters`, "VALIDATION_ERROR", "gatewayroot");
   }
 }
 
@@ -171,6 +231,14 @@ function unwrapPayment(value: unknown): GatewayRootPaymentResponse {
     throw new GatewayError("GatewayRoot returned a malformed payment response", "INVALID_PROVIDER_RESPONSE", "gatewayroot");
   }
   return candidate as GatewayRootPaymentResponse;
+}
+
+function unwrapClaimResponse(value: unknown): Record<string, unknown> & { id: string; status: string } {
+  const candidate = isRecord(value) && isRecord(value.data) ? value.data : value;
+  if (!isRecord(candidate) || typeof candidate.id !== "string" || typeof candidate.status !== "string") {
+    throw new GatewayError("GatewayRoot returned a malformed claim response", "INVALID_PROVIDER_RESPONSE", "gatewayroot");
+  }
+  return candidate as Record<string, unknown> & { id: string; status: string };
 }
 
 function assertMatches(data: GatewayRootPaymentResponse, orderId: string, customerRef: string, amount: number): void {
@@ -190,6 +258,7 @@ function toPayment(data: GatewayRootPaymentResponse): Payment {
       ...(typeof data.method === "string" ? { method: data.method } : {}),
       ...(typeof data.reference === "string" ? { reference: data.reference } : {}),
       ...(typeof data.qr_payload === "string" ? { qrPayload: data.qr_payload } : {}),
+      ...(typeof data.checkout_url === "string" ? { checkoutUrl: data.checkout_url } : {}),
       ...(typeof data.expires_at === "string" ? { expiresAt: data.expires_at } : {}),
       ...(typeof data.review_reason === "string" ? { reviewReason: data.review_reason } : {}),
       providerStatus: data.status,

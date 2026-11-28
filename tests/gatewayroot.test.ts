@@ -59,4 +59,32 @@ describe("GatewayRoot adapter", () => {
     const signature = createHmac("sha256", secret).update(`${timestamp}.${raw}`).digest("hex");
     await expect(provider().verifyWebhook(raw, { timestamp, signature: `v1=${signature}`, eventId: "evt_header" }, secret, { now: Number(timestamp) })).rejects.toThrow("event ID");
   });
+
+  test("submits an idempotent Fonepay RRN claim and normalizes a verified response", async () => {
+    calls.length = 0;
+    responseBody = { id: "pay_1", status: "verified", amount_minor: 12345, currency: "NPR", external_order_id: "order-1", customer_ref: "customer-1", provider: "fonepay", method: "transaction_claim", provider_transaction_id: "tx_1" };
+    const result = await provider().claimPayment("pay_1", { rrn: "123456789012", amount: 12345, idempotencyKey: "claim-1", providerData: { paymentId: "pay_1", orderId: "order-1", customerRef: "customer-1", amount: 12345 } });
+    expect(result.status).toBe("completed");
+    expect(calls[0]!.url).toEndWith("/api/v1/payments/pay_1/verify");
+    expect(new Headers(calls[0]!.init.headers).get("Idempotency-Key")).toBe("claim-1");
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ rrn: "123456789012", amount_minor: 12345 });
+  });
+
+  test("rejects claims with multiple identifiers or mismatched persisted payment data", async () => {
+    const persisted = { paymentId: "pay_1", orderId: "order-1", customerRef: "customer-1", amount: 12345 };
+    await expect(provider().claimPayment("pay_1", { rrn: "123", identifier: "abc", amount: 12345, idempotencyKey: "claim-1", providerData: persisted } as never)).rejects.toThrow("exactly one");
+    await expect(provider().claimPayment("pay_1", { rrn: "123", amount: 12345, idempotencyKey: "claim-1", providerData: { ...persisted, amount: 54321 } })).rejects.toThrow("does not match");
+  });
+
+  test("supports NepalPay receipt identifiers and keeps an unresolved claim pending", async () => {
+    calls.length = 0;
+    responseBody = { id: "pay_1", status: "pending", code: "VERIFICATION_PENDING", claim: { outcome: "pending", status: "open" } };
+    const result = await provider().claimPayment("pay_1", { identifier: "ABCDNPKA1234567", amount: 12345, idempotencyKey: "claim-np-1", providerData: { paymentId: "pay_1", orderId: "order-1", customerRef: "customer-1", amount: 12345 } });
+    expect(result.status).toBe("pending");
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ identifier: "ABCDNPKA1234567", amount_minor: 12345 });
+  });
+
+  test("rejects receipt identifiers beyond documented input limits", async () => {
+    await expect(provider().claimPayment("pay_1", { rrn: "x".repeat(65), amount: 12345, idempotencyKey: "claim-long", providerData: { paymentId: "pay_1", orderId: "order-1", customerRef: "customer-1", amount: 12345 } })).rejects.toThrow("length limit");
+  });
 });

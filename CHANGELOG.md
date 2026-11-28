@@ -11,6 +11,7 @@
 - Paymentsnp aggregator checkout with idempotent session creation, server-side session lookup, and signed webhook verification.
 - N-Cash hosted wallet checkout and authenticated server-side status lookup with persisted order and amount checks.
 - APINepal v2 aggregator checkout, server-side payment lookup, idempotency keys, and timestamped raw-body webhook verification; explicit amount format selection handles conflicting public examples.
+- GatewayRoot verification-service checkout for Fonepay/NepalPay QR and Verify modes, server-side lookup, idempotent receipt claims, and timestamped raw-body webhook verification; this is not direct Fonepay/NepalPay integration.
 - Require HTTPS for custom provider endpoints, reject embedded endpoint credentials and redirects, and validate Khalti checkout URLs before returning them.
 - Keep injectable transport and timeout options on provider constructors; remove unused gateway-level transport settings.
 - Add an implemented-provider capability matrix and conformance checks for declared operations.
