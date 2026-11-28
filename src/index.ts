@@ -1,7 +1,7 @@
 export type Currency = "NPR";
 export type PaymentStatus = "created" | "pending" | "completed" | "failed" | "cancelled" | "expired" | "refunded" | "partially_refunded" | "reversed";
 export type Capability = "createPayment" | "verifyPayment" | "getPayment" | "refund" | "recurring" | "payout" | "reconciliation" | "callbacks";
-export type CheckoutAction = { type: "redirect"; url: string } | { type: "form"; method: "GET" | "POST"; url: string; fields: Record<string, string> } | { type: "html"; html: string };
+export type CheckoutAction = { type: "redirect"; url: string } | { type: "form"; method: "GET" | "POST"; url: string; fields: Record<string, string> } | { type: "html"; html: string } | { type: "qr"; format: "text" | "image/png"; data: string };
 export interface CreatePaymentInput { amount: number; currency?: Currency; orderId: string; returnUrl: string; websiteUrl?: string; customer?: { name?: string; email?: string; phone?: string } }
 export interface Payment { provider: string; merchantReference: string; providerReference?: string; amount: number; currency: Currency; status: PaymentStatus; checkout?: CheckoutAction; /** Serializable provider state. Persist and pass to verifyPayment when required by the provider. */ providerData?: Record<string, string | number | boolean | null>; raw?: unknown }
 export interface ProviderOptions { fetch?: typeof fetch; timeoutMs?: number }
@@ -30,6 +30,7 @@ export { KhaltiProvider, type KhaltiOptions, type KhaltiTransactionPage, type Kh
 export { EsewaProvider, type EsewaOptions, type EsewaCallback } from "./providers/esewa";
 export { EsewaIntentProvider, type EsewaIntentOptions } from "./providers/esewa";
 export { ConnectIpsProvider, type ConnectIpsOptions } from "./providers/connectips";
+export { NepalPayQrProvider, type NepalPayQrOptions, type NepalPayQrCallback, type NepalPayQrCreateOptions } from "./providers/nepalpay-qr";
 export { CellpayUpgProvider, type CellpayUpgOptions, type CellpaySignatureMode } from "./providers/cellpay-upg";
 export { HamroPayProvider, type HamroPayOptions, type HamroPayWebhook, type HamroPayProduct, type HamroPayCommissionConfig } from "./providers/hamropay";
 export { PaymentsnpProvider, type PaymentsnpOptions, type PaymentsnpWebhookEvent, type PaymentsnpWebhookVerifyOptions } from "./providers/paymentsnp";

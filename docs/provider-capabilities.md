@@ -8,6 +8,7 @@ The matrix covers only adapters implemented in this package. It is not a claim o
 | `esewa` | Direct provider, ePay | POST form | Yes (status lookup; persist expected amount) | No | No | Yes (signed callback fields) | Yes | Not run |
 | `esewa-intent` | Direct provider, Intent | Redirect/deeplink | Yes (status lookup; persist booking and correlation data) | No | No | Yes (signed callback fields) | Yes | Not run |
 | `connectips` | Direct gateway | POST form | Yes (server-side transaction validation; persist amount/reference data) | No | No | No helper exposed | Yes | Not run |
+| `nepalpay-qr` | Direct merchant QR | QR text or base64 PNG | Yes (signed callback; optional NPI report token) | No | No | Yes (RSA-SHA256 callback verification and response signing) | Yes | Not run |
 | `cellpay-upg` | Aggregator | HTML checkout handoff | Yes (status lookup; persist order and amount) | No | No | No helper exposed | Yes | Not run |
 | `hamropay` | Direct hosted checkout | POST form | Yes (server-side transaction lookup; persist expected amount) | No | No | Yes (HMAC webhook verification) | Yes | Not run |
 | `paymentsnp` | Aggregator | Redirect | Yes (server-side session lookup) | No | No | Yes (timestamped HMAC-SHA256 webhook verification) | Yes | Not run |
