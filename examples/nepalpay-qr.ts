@@ -24,5 +24,5 @@ const payment = await qr.createPayment({ amount: 1250, orderId: "order-123", ret
 console.log(payment.checkout, payment.providerData);
 
 // In your server callback route, load persisted context by merchantBillNo and validate:
-// const confirmed = qr.verifyCallback(callbackBody, { expectedAmount, validationTraceId, billNumber });
+// const confirmed = await qr.verifyCallback(callbackBody, { expectedAmount, validationTraceId, billNumber });
 // Return qr.signCallbackResponse({ txnDate, status: confirmed.status === "completed" ? "SUCCESS" : "PENDING", message, merchantBillNo, paymentRef });

@@ -62,19 +62,21 @@ export class NepalPayQrProvider implements PaymentProvider<NepalPayQrCreateOptio
     if (!match) return { provider: this.name, merchantReference: reference, amount: expectedAmount, currency: "NPR", status: "pending", providerData, raw: data };
     const expectedBill = typeof providerData.billNumber === "string" ? providerData.billNumber : reference;
     if (match.merchantBillNo !== expectedBill || (match.merchantId && match.merchantId !== this.options.merchantId) || (match.merchantName && match.merchantName !== this.options.merchantName) || (match.acquirerId && match.acquirerId !== this.options.acquirerId) || !Number.isFinite(Number(match.amount)) || Math.round(Number(match.amount) * 100) !== expectedAmount) throw new GatewayError("NEPALPAY QR report does not match persisted merchant, bill, or amount", "PAYMENT_MISMATCH", this.name);
+    if (match.creditStatus === "999") return { provider: this.name, merchantReference: reference, providerReference: match.nQrTxnId ?? providerData.validationTraceId, amount: expectedAmount, currency: "NPR", status: "pending", providerData, raw: match };
     return { provider: this.name, merchantReference: reference, providerReference: match.nQrTxnId ?? providerData.validationTraceId, amount: expectedAmount, currency: "NPR", status: "completed", providerData, raw: match };
   }
   getPayment(reference: string, providerData?: Record<string, string | number | boolean | null>): Promise<Payment> { return this.verifyPayment(reference, providerData); }
 
-  verifyCallback(callback: NepalPayQrCallback, context: { expectedAmount: number; validationTraceId: string; billNumber: string }): Payment {
+  async verifyCallback(callback: NepalPayQrCallback, context: { expectedAmount: number; validationTraceId: string; billNumber: string }): Promise<Payment> {
     if (!callback.payerMobile || callback.merchantId !== this.options.merchantId) throw new GatewayError("NEPALPAY QR callback merchant or payer data is invalid", "PAYMENT_MISMATCH", this.name);
     if (!Number.isSafeInteger(context.expectedAmount) || context.expectedAmount <= 0 || !context.validationTraceId || !context.billNumber) throw new GatewayError("NEPALPAY QR callback verification requires persisted amount, trace ID, and bill number", "MISSING_PROVIDER_DATA", this.name);
     const verify = createVerify("RSA-SHA256"); verify.update([callback.merchantBillNo, callback.merchantId, callback.merchantName, callback.paymentRef, callback.channel, callback.payerMobile, callback.sessionNo].join(",")); verify.end();
     if (!verify.verify(this.callbackKey, callback.signature, "base64")) throw new GatewayError("NEPALPAY QR callback signature is invalid", "INVALID_SIGNATURE", this.name);
     if (callback.merchantName !== this.options.merchantName || callback.merchantBillNo !== context.billNumber) throw new GatewayError("NEPALPAY QR callback merchant or bill number does not match", "PAYMENT_MISMATCH", this.name);
-    if (callback.validationTraceId !== context.validationTraceId || !Number.isFinite(Number(callback.txnAmount)) || Math.round(Number(callback.txnAmount) * 100) !== context.expectedAmount) throw new GatewayError("NEPALPAY QR callback does not match the persisted QR or amount", "PAYMENT_MISMATCH", this.name);
-    if (callback.status !== "SUCCESS") throw new GatewayError(`NEPALPAY QR callback is ${callback.status.toLowerCase()}`, callback.status === "PENDING" ? "PAYMENT_PENDING" : "PAYMENT_FAILED", this.name);
-    return { provider: this.name, merchantReference: callback.merchantBillNo, providerReference: callback.paymentRef, amount: context.expectedAmount, currency: "NPR", status: "completed", providerData: { expectedAmount: context.expectedAmount, validationTraceId: context.validationTraceId, billNumber: callback.merchantBillNo }, raw: callback };
+    // NCHL's callback signature does not cover status, amount, or validationTraceId.
+    // Treat those callback fields as hints; only the authenticated report can confirm payment.
+    const payment = await this.verifyPayment(callback.merchantBillNo, { expectedAmount: context.expectedAmount, validationTraceId: context.validationTraceId, billNumber: context.billNumber });
+    return { ...payment, providerReference: payment.providerReference ?? callback.paymentRef, raw: { callback, report: payment.raw } };
   }
 
   signCallbackResponse(input: { txnDate: string; status: "SUCCESS" | "PENDING" | "FAILED"; message: string; merchantBillNo: string; paymentRef: string }): { txnDate: string; status: string; message: string; merchantBillNo: string; paymentRef: string; signature: string } {

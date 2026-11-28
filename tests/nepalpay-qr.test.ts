@@ -44,19 +44,22 @@ describe("NEPALPAY QR adapter", () => {
     expect(payment.status).toBe("pending");
   });
 
-  test("validates signed callback and requires exact bill, amount, and SUCCESS status", async () => {
+  test("uses the signed callback only for correlation and verifies payment through the authenticated report", async () => {
     const provider = new NepalPayQrProvider(opts);
     const fields = { merchantBillNo: "order-1", merchantId: "MER123", merchantName: "Example Shop", paymentRef: "pay-1", channel: "MOB", payerMobile: "9800000000", sessionNo: "session-1", status: "SUCCESS" as const, txnDate: "2026-11-28", txnAmount: 12.5, chargeAmt: 0, validationTraceId: "trace-1", statusDesc: "SUCCESS" };
     const signer = createSign("RSA-SHA256"); signer.update("order-1,MER123,Example Shop,pay-1,MOB,9800000000,session-1"); signer.end();
     const callback = { ...fields, signature: signer.sign(privateKey, "base64") };
-    const payment = provider.verifyCallback(callback, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" });
+    response = { responseCode: "200", responseMessage: "SUCCESS", responseBody: [{ tranType: "PMT", instructionId: "order-1", merchantBillNo: "order-1", merchantId: "MER123", merchantName: "Example Shop", acquirerId: "ACQ001", amount: 12.5, debitStatus: "000", creditStatus: "DEFER", nQrTxnId: "txn-1" }] };
+    const payment = await provider.verifyCallback(callback, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" });
     expect(payment.status).toBe("completed");
     expect(payment.amount).toBe(1250);
     const signedResponse = provider.signCallbackResponse({ txnDate: fields.txnDate, status: "SUCCESS", message: "TRANSACTION SUCCESSFUL", merchantBillNo: "order-1", paymentRef: "pay-1" });
     const responseVerifier = createVerify("RSA-SHA256"); responseVerifier.update("2026-11-28,SUCCESS,TRANSACTION SUCCESSFUL,order-1,pay-1"); responseVerifier.end();
     expect(responseVerifier.verify(publicKey, signedResponse.signature, "base64")).toBe(true);
-    expect(() => provider.verifyCallback({ ...callback, merchantBillNo: "other" }, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" })).toThrow("signature");
-    expect(() => provider.verifyCallback({ ...callback, status: "PENDING" }, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" })).toThrow("pending");
+    await expect(provider.verifyCallback({ ...callback, merchantBillNo: "other" }, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" })).rejects.toThrow("signature");
+    // These fields are not in NCHL's documented request-signature string; server report remains authoritative.
+    const forgedUnsignedFields = await provider.verifyCallback({ ...callback, status: "FAILED", txnAmount: 999 }, { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" });
+    expect(forgedUnsignedFields.status).toBe("completed");
   });
 
   test("uses only final payment report records and rejects ambiguous attempts", async () => {
@@ -73,6 +76,8 @@ describe("NEPALPAY QR adapter", () => {
     ] };
     await expect(provider.verifyPayment("order-1", { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" })).rejects.toThrow("multiple final");
     expect(requests).toHaveLength(4); // Password grant, refresh grant, then two reports; access token is reused.
+    response = { responseCode: "200", responseMessage: "SUCCESS", responseBody: [{ tranType: "PMT", instructionId: "order-1", merchantBillNo: "order-1", amount: 12.5, debitStatus: "000", creditStatus: "999", nQrTxnId: "txn-3" }] };
+    expect((await provider.verifyPayment("order-1", { expectedAmount: 1250, validationTraceId: "trace-1", billNumber: "order-1" })).status).toBe("pending");
   });
 
   test("requires NPI OAuth credentials for report verification", async () => {
