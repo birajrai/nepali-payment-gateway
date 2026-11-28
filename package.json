@@ -28,6 +28,7 @@
     "nepalpay",
     "hamropay",
     "ncash",
+    "mypay",
     "bun"
   ],
   "type": "module",

@@ -12,6 +12,7 @@ The matrix covers only adapters implemented in this package. It is not a claim o
 | `hamropay` | Direct hosted checkout | POST form | Yes (server-side transaction lookup; persist expected amount) | No | No | Yes (HMAC webhook verification) | Yes | Not run |
 | `paymentsnp` | Aggregator | Redirect | Yes (server-side session lookup) | No | No | Yes (timestamped HMAC-SHA256 webhook verification) | Yes | Not run |
 | `ncash` | Direct wallet provider | Redirect | Yes (authenticated checkout status; persist process ID, order ID, and amount) | No | No | No | Yes | Not run |
+| `mypay` | Direct wallet provider | Redirect | Yes (authenticated server-side transaction status; persist merchant transaction ID and amount) | No | No | No | Yes | Not run |
 | `apinepal` | Aggregator | Redirect | Yes (server-side payment lookup; persist payment ID, order ID, and amount) | No | No | Yes (timestamped HMAC-SHA256 webhook verification) | Yes | Not run |
 | `gatewayroot` | External verification service / aggregator | Redirect (hosted checkout) | Yes (server-side lookup and idempotent transaction claims; persist payment ID, order, customer, and amount) | No | No | Yes (timestamped raw-body HMAC-SHA256 webhook verification) | Yes | Not run |
 | `ekpayment` | Aggregator | Redirect (hosted checkout) | Yes (session and payment retrieval; persist session ID, order, and amount) | No (provider-dependent/manual action) | No | Yes (timestamped raw-body HMAC-SHA256 webhook verification) | Yes | Not run |
