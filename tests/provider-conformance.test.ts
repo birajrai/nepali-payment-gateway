@@ -11,6 +11,7 @@ import {
   HamroPayProvider,
   KhaltiProvider,
   NcashProvider,
+  NepalPayQrProvider,
   PayBridgeNpProvider,
   PaymentsnpProvider,
   type Capability,
@@ -31,6 +32,7 @@ const adapters: PaymentProvider[] = [
   new PayBridgeNpProvider({ apiKey: "sk_test_example" }),
   new GatewayRootProvider({ apiKey: "gr_test_sk_test" }),
   new EkPaymentProvider({ apiKey: "ek_test_sk_test" }),
+  new NepalPayQrProvider({ merchantId: "merchant", acquirerId: "acquirer", merchantName: "Shop", merchantCategoryCode: "5411", username: "user", password: "secret", privateKey: key, callbackPublicKey: generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey, merchantCity: "Kathmandu", storeLabel: "Shop", baseUrl: "https://nchl.test" }),
 ];
 
 describe("built-in provider conformance", () => {

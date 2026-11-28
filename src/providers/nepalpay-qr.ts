@@ -10,7 +10,7 @@ export interface NepalPayQrOptions extends ProviderOptions {
 export interface NepalPayQrCreateOptions { billNumber?: string; mobileNumber?: string; referenceLabel?: string; terminalLabel?: string; purposeOfTransaction?: string; additionalConsumerDataRequest?: string; qrImage?: boolean; }
 export interface NepalPayQrCallback { merchantBillNo: string; merchantId: string; merchantName: string; paymentRef: string; channel: string; payerMobile: string; sessionNo: string; status: "SUCCESS" | "PENDING" | "FAILED"; txnDate: string; txnAmount: number | string; chargeAmt: number | string; validationTraceId: string; statusDesc: string; signature: string; }
 interface QrResponse { responseCode?: string; responseStatus?: string; responseMessage?: string; data?: { validationTraceId?: string; qrString?: string; qrImage?: string }; }
-interface ReportRecord { tranType?: string; instructionId?: string; merchantBillNo?: string; amount?: number | string; debitStatus?: string; creditStatus?: string; nQrTxnId?: string; }
+interface ReportRecord { tranType?: string; instructionId?: string; merchantBillNo?: string; merchantId?: string; merchantName?: string; acquirerId?: string; amount?: number | string; debitStatus?: string; creditStatus?: string; nQrTxnId?: string; }
 interface OAuthResponse { access_token?: string; refresh_token?: string; expires_in?: number; }
 const decimal = (paisa: number): string => `${Math.floor(paisa / 100)}.${String(paisa % 100).padStart(2, "0")}`;
 
@@ -61,7 +61,7 @@ export class NepalPayQrProvider implements PaymentProvider<NepalPayQrCreateOptio
     const match = final[0];
     if (!match) return { provider: this.name, merchantReference: reference, amount: expectedAmount, currency: "NPR", status: "pending", providerData, raw: data };
     const expectedBill = typeof providerData.billNumber === "string" ? providerData.billNumber : reference;
-    if ((match.merchantBillNo !== expectedBill && match.instructionId !== expectedBill) || Math.round(Number(match.amount) * 100) !== expectedAmount) throw new GatewayError("NEPALPAY QR report does not match persisted bill and amount", "PAYMENT_MISMATCH", this.name);
+    if (match.merchantBillNo !== expectedBill || (match.merchantId && match.merchantId !== this.options.merchantId) || (match.merchantName && match.merchantName !== this.options.merchantName) || (match.acquirerId && match.acquirerId !== this.options.acquirerId) || !Number.isFinite(Number(match.amount)) || Math.round(Number(match.amount) * 100) !== expectedAmount) throw new GatewayError("NEPALPAY QR report does not match persisted merchant, bill, or amount", "PAYMENT_MISMATCH", this.name);
     return { provider: this.name, merchantReference: reference, providerReference: match.nQrTxnId ?? providerData.validationTraceId, amount: expectedAmount, currency: "NPR", status: "completed", providerData, raw: match };
   }
   getPayment(reference: string, providerData?: Record<string, string | number | boolean | null>): Promise<Payment> { return this.verifyPayment(reference, providerData); }
