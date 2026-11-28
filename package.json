@@ -1,0 +1,62 @@
+{
+  "name": "nepali-payment-gateway",
+  "version": "0.1.0",
+  "description": "Unified Node.js and Bun SDK for Nepali payment providers",
+  "license": "MIT",
+  "keywords": [
+    "nepal",
+    "nepali",
+    "payment",
+    "gateway",
+    "khalti",
+    "esewa",
+    "connectips",
+    "cellpay",
+    "paymentsnp",
+    "bun"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "ROADMAP.md",
+    "docs",
+    "examples"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "types-runtime-check": "node scripts/check-type-exports.cjs && tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck tests/package-exports.esm.mts tests/package-exports.cjs.cts",
+    "pack-check": "npm pack --dry-run",
+    "verify": "npm run typecheck && npm run build && npm run types-runtime-check && npm test && npm run runtime-check && npm run bun-runtime-check && npm run pack-check",
+    "runtime-check": "node scripts/check-runtime.cjs",
+    "bun-runtime-check": "bun scripts/check-runtime-bun.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}

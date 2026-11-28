@@ -1,0 +1,21 @@
+# Implemented provider capability matrix
+
+The matrix covers only adapters implemented in this package. It is not a claim of support for every Nepali payment rail or for every underlying payment method offered by an aggregator. `Yes` means the package exposes the corresponding documented operation. It does not mean the operation has been tested with a merchant's live credentials.
+
+| Adapter | Integration type | Checkout action | Server-side verification | Refund | Reconciliation | Signed callback helper | Local fixture coverage | Credentialed provider test |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `khalti` | Direct provider | Redirect | Yes (`pidx`) | Yes | Yes (merchant transaction pages) | No | Yes | Not run |
+| `esewa` | Direct provider, ePay | POST form | Yes (status lookup; persist expected amount) | No | No | Yes (signed callback fields) | Yes | Not run |
+| `esewa-intent` | Direct provider, Intent | Redirect/deeplink | Yes (status lookup; persist booking and correlation data) | No | No | Yes (signed callback fields) | Yes | Not run |
+| `connectips` | Direct gateway | POST form | Yes (server-side transaction validation; persist amount/reference data) | No | No | No helper exposed | Yes | Not run |
+| `cellpay-upg` | Aggregator | HTML checkout handoff | Yes (status lookup; persist order and amount) | No | No | No helper exposed | Yes | Not run |
+| `hamropay` | Direct hosted checkout | POST form | Yes (server-side transaction lookup; persist expected amount) | No | No | Yes (HMAC webhook verification) | Yes | Not run |
+| `paymentsnp` | Aggregator | Redirect | Yes (server-side session lookup) | No | No | Yes (timestamped HMAC-SHA256 webhook verification) | Yes | Not run |
+
+## Verification notes
+
+- All implemented operations are covered by deterministic local fixtures in `tests/`; these tests confirm request construction, response handling, normalization, and selected security behavior without provider credentials.
+- No credentialed provider UAT or live transaction validation has been run from this workspace. Treat every adapter as integration-ready code that still needs validation against the merchant's own sandbox credentials and provider onboarding configuration.
+- Aggregator adapters are independent providers in this SDK. They do not imply direct support for every wallet, bank, or QR rail that may appear in their checkout.
+- Capability values are declared by each adapter in code. `tests/provider-conformance.test.ts` checks that optional capability declarations correspond to public methods.
+- Provider enrollment, sandbox access, documentation confidence, and unsupported candidates are tracked in [provider discovery](providers.md).

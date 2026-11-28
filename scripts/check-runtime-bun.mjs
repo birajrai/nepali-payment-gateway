@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { createGateway, KhaltiProvider, EsewaProvider, ConnectIpsProvider, CellpayUpgProvider, HamroPayProvider } from "../dist/index.js";
+
+assert.equal(typeof createGateway, "function");
+assert.equal(typeof KhaltiProvider, "function");
+assert.equal(typeof EsewaProvider, "function");
+assert.equal(typeof ConnectIpsProvider, "function");
+assert.equal(typeof CellpayUpgProvider, "function");
+assert.equal(typeof HamroPayProvider, "function");
+
+const gateway = createGateway([new KhaltiProvider({ secretKey: "runtime-check" })]);
+assert.deepEqual(gateway.providerNames, ["khalti"]);
+console.log("Runtime exports OK for Bun ESM");

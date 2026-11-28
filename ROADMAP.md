@@ -1,0 +1,53 @@
+# Roadmap: Nepali Payment Gateway SDK
+
+Goal: a Node.js/Bun library that gives a consistent payment interface while preserving each provider's official features. This SDK connects merchants to provider APIs; it is not itself a payment processor and does not hold funds.
+
+## Phase 0 — Discovery and product foundation (ongoing provider research)
+- Define provider inclusion policy: official merchant-facing APIs only; include a provider only when current docs and an authorized merchant/sandbox path are identifiable.
+- Build provider inventory: eSewa, Khalti, Fonepay, connectIPS/NCHL, IME Pay, PrabhuPAY, CellPay, MyPay, Namaste Pay, NEPALPAY QR, OnePG, PaymentNepal, APINepal, Paymentsnp, and NRB-listed wallet PSP candidates. Confirm active merchant API, docs, access, and operations for each before implementation.
+- Separate direct provider adapters from aggregator adapters (for example, CellPay UPG and Paymentsnp); never imply an aggregator equals direct support for every underlying provider.
+- Set package scope and security rules: Node 20+, Bun, ESM/CJS, NPR-first, server-side only; verification is mandatory before reporting success; no card data storage.
+
+## Phase 1 — Core SDK
+- Replace the minimal interface with typed payment inputs/results, provider capabilities, structured errors, timeouts, injectable fetch, and provider registry.
+- Establish normalized lifecycle and explicit unsupported-operation errors. Keep provider-specific escape hatches.
+- Add deterministic unit tests and mock provider; define no dependency on provider credentials for tests.
+
+## Phase 2 — Initial providers
+- Implement Khalti and eSewa first, then Fonepay and connectIPS as docs/access permit.
+- Each adapter includes sandbox/production configuration, initiation, server-side verification/status, callback parsing/signature validation where specified, and capability metadata.
+- Do not claim refunds, recurring, payouts, or reconciliation unless confirmed in official provider docs and tested.
+
+## Phase 3 — Provider expansion
+- Add the remaining Phase 0 candidates in priority order based on confirmed official docs, access, and maintained sandbox support.
+- Add provider conformance suite and publish provider-by-provider capability matrix and setup instructions.
+
+## Phase 4 — Operations and hardening
+- Add callbacks/webhook helpers, idempotency support where provider semantics permit, safe retry rules, redacted diagnostics, and optional reconciliation tools where officially supported.
+- Security review: signature verification, replay protection guidance, secret handling, redirect trust boundaries, and amount/currency validation.
+
+## Phase 5 — Release readiness
+- Build and validate ESM/CJS artifacts on supported Node and Bun versions; document compatibility and known limitations.
+- Add examples, migration/versioning policy, changelog, CI, license, contribution guide, and npm provenance/release workflow.
+- Publish prerelease, collect integration feedback, then stable release once provider verification tests and docs are complete.
+
+## Phase 0 acceptance criteria
+- Provider inventory records authoritative documentation, access requirements, sandbox, supported flows, and confidence for every candidate.
+- Public package contract is settled before provider code begins.
+- No implementation or marketing claim implies universal coverage where merchant onboarding or undocumented private APIs prevent it.
+
+Phase 0 evidence is tracked in docs/providers.md and docs/api-contract.md. Core API decisions are implemented; research and merchant-access confirmation remain open for several candidate providers.
+
+Phase 2 progress: Khalti hosted checkout, bank selection, bank listing, lookup, refunds, and paginated transaction listing; eSewa ePay and Intent; connectIPS Core Module; and Hamro Pay Checkout adapters implemented. Hamro Pay uses the current official HMAC-SHA512 session/status specs and UAT flow, but still needs credentialed UAT validation. Fonepay remains gated on merchant-specific official technical documentation and sandbox access. Phase 0 research added OnePG's public payment-link API reference and PaymentNepal's official enrollment flow; both remain gated because critical signed request/verification details and sandbox access are merchant-provided or unavailable publicly.
+
+Phase 3 progress: CellPay UPG and Paymentsnp aggregator adapters are kept separate from direct-provider integrations. CellPay's signature mode is explicit because its published pages disagree. Paymentsnp uses its public bearer-authenticated API, idempotent checkout creation, server-side session lookup, and timestamped raw-body HMAC-SHA256 webhook verification; merchant sandbox credentials are still needed for end-to-end verification. APINepal is inventoried as another aggregator candidate and remains gated because its public v2 pages disagree on amount fields and units; confirm the canonical schema and verify it using a test key first. Added an implemented-provider capability matrix and conformance checks that ensure declared optional capabilities map to public adapter methods.
+
+Phase 4 progress: custom provider endpoints now require HTTPS, reject embedded URL credentials, and provider fetches reject redirects. Khalti checkout URLs are validated before being returned as redirect actions. Regression coverage exercises insecure endpoint overrides and redirect URLs. This is a targeted transport-boundary hardening pass, not a substitute for a full independent security audit.
+
+Phase 1 API cleanup: transport configuration is explicitly per provider (`fetch` and `timeoutMs` in provider options). Removed the unused gateway-level transport option, which was accepted but never applied to registered provider instances.
+
+Phase 5 progress: provider-specific TypeScript methods are retained on the inferred registry; public API type fixtures validate inference. NodeNext package-resolution checks confirm ESM users resolve `index.d.ts` and CommonJS users resolve `index.d.cts`. The npm tarball includes the provider capability matrix and examples, with contribution guidance and matching MIT metadata. Verification smoke-tests Node.js ESM/CommonJS and Bun ESM. `npm audit` reported no known vulnerabilities in a previous check.
+
+CI progress: GitHub Actions workflow runs `npm run verify` on Node.js 20 and 22 with Bun on pushes and pull requests. Added a `v*` tagged publish workflow with tag/version validation and npm provenance; it requires the repository's `NPM_TOKEN` secret and a hosted run remains pending repository push.
+
+Release status: not yet published. The package name was absent from the public registry at the last check. A local Git repository now exists, but no remote is configured; publishing access is not configured in this environment (`npm whoami` returned 401). Repository metadata and a hosted release run still require a maintainer-owned remote. Stable release still requires confirmed supported-provider matrix, credentialed sandbox validation where available, security review, hosted CI across supported Node/Bun versions, and maintainer-owned npm metadata/access.
